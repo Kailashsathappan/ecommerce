@@ -1,55 +1,88 @@
 import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { CartContext } from "../context/cardmanage";
-import axios from "axios";
+
+import { useSelector, useDispatch } from "react-redux";
+import { increment, decrement } from "../redux/cartslice";
+
 import URL from "../components/backendurl";
 
 function Cart() {
 
     const navigate = useNavigate();
-    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
-    const { cart, setCart, increment, decrement, removeProduct, grandTotal } = useContext(CartContext);
 
-// Purchase function
-const handlePurchase = async () => {
-    try {
-        const response = await URL.post(
-            "/ecommerce/purchase",
-            {
-                Customeremail: loggedInUser.email,
-                Amount: grandTotal,
-                items: cart.map((item) => ({
-                    _id: item._id,
-                    quantity: item.quantity
-                }))
-            },
-            {
-                withCredentials: true
-            },
-        );
+    const loggedInUser = JSON.parse(
+        localStorage.getItem("loggedInUser")
+    );
 
-        // alert(response.data.message);
+    // Existing Context functions
+    const {
+        setCart,
+        removeProduct,
+        grandTotal: contextGrandTotal
+    } = useContext(CartContext);
 
-        // Save order details for delivery page
-        const order = {
-            items: cart,
-            totalAmount: grandTotal,
-            orderTime: Date.now()
-        };
+    // Redux
+    const dispatch = useDispatch();
 
-        localStorage.setItem("latestOrder", JSON.stringify(order));
+    const cart = useSelector(
+        (state) => state.cart.items
+    );
 
-        // Clear cart after successful purchase
-        setCart([]);
-        localStorage.setItem("cart", JSON.stringify([]));
+    // Calculate total using Redux cart
+    const grandTotal = cart.reduce(
+        (total, item) =>
+            total + item.Price * item.quantity,
+        0
+    );
 
-        // Navigate to delivery page
-        navigate("/delivery");
+    // Purchase function
+    const handlePurchase = async () => {
+        try {
+            const response = await URL.post(
+                "/ecommerce/purchase",
+                {
+                    Customeremail: loggedInUser.email,
+                    Amount: grandTotal,
+                    items: cart.map((item) => ({
+                        _id: item._id,
+                        quantity: item.quantity
+                    }))
+                },
+                {
+                    withCredentials: true
+                }
+            );
 
-    } catch (error) {
-        alert(error.response?.data?.message || "Purchase failed");
-    }
-};
+            const order = {
+                items: cart,
+                totalAmount: grandTotal,
+                orderTime: Date.now()
+            };
+
+            localStorage.setItem(
+                "latestOrder",
+                JSON.stringify(order)
+            );
+
+            // Existing Context cart clearing
+            setCart([]);
+
+            localStorage.setItem(
+                "cart",
+                JSON.stringify([])
+            );
+
+            navigate("/delivery");
+
+        } catch (error) {
+            alert(
+                error.response?.data?.message ||
+                "Purchase failed"
+            );
+        }
+    };
+
     // Logout function
     const handleLogout = () => {
 
@@ -96,7 +129,6 @@ const handlePurchase = async () => {
 
             </div>
 
-
             {cart.length === 0 ? (
 
                 <h4 className="text-center text-muted">
@@ -109,7 +141,10 @@ const handlePurchase = async () => {
 
                     {cart.map((item) => (
 
-                        <div className="card mb-4 shadow-sm" key={item._id}>
+                        <div
+                            className="card mb-4 shadow-sm"
+                            key={item._id}
+                        >
 
                             <div className="row g-0 align-items-center">
 
@@ -151,19 +186,26 @@ const handlePurchase = async () => {
 
                                         <button
                                             className="btn btn-danger btn-sm"
-                                            onClick={() => removeProduct(item._id)}
+                                            onClick={() =>
+                                                removeProduct(item._id)
+                                            }
                                         >
                                             Remove
                                         </button>
+
                                     </div>
                                 </div>
 
                                 {/* Quantity and Total */}
                                 <div className="col-md-4 text-center">
                                     <div className="d-flex justify-content-center align-items-center gap-3 mb-3">
+                                        {/* Redux Decrement */}
                                         <button
                                             className="btn btn-outline-primary"
-                                            onClick={() => decrement(item._id)}
+                                            onClick={() =>
+                                                dispatch(decrement(item._id))
+                                            }
+                                            disabled={item.quantity <= 1}
                                         >
                                             -
                                         </button>
@@ -172,10 +214,15 @@ const handlePurchase = async () => {
                                             {item.quantity}
                                         </h5>
 
+                                        {/* Redux Increment */}
                                         <button
                                             className="btn btn-outline-primary"
-                                            onClick={() => increment(item._id)}
-                                            disabled={item.quantity >= item.Stock}
+                                            onClick={() =>
+                                                dispatch(increment(item._id))
+                                            }
+                                            disabled={
+                                                item.quantity >= item.Stock
+                                            }
                                         >
                                             +
                                         </button>

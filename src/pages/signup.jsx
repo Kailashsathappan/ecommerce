@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import URL from "../components/backendurl";
 
 function Signup() {
 
@@ -33,7 +34,7 @@ const handlesignup = async (e) => {
     };
 
     try {
-        const response = await axios.post("http://localhost:5000/ecommerce/auth/signup", newuser);
+        const response = await URL.post("/ecommerce/auth/signup", newuser);
         setMessage(response.data.message);
         navigate("/");
 

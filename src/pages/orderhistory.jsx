@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import URL from "../components/backendurl";
 
 function OrderHistory() {
 
@@ -18,8 +19,8 @@ function OrderHistory() {
     // Fetch order history
     const fetchOrders = () => {
 
-        axios.get(
-            "http://localhost:5000/ecommerce/orderhistory",{
+        URL.get(
+            "/ecommerce/orderhistory",{
             withCredentials: true
         }
         )

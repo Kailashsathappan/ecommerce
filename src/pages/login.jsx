@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import URL from "../components/backendurl";
 
 function Login() {
 
@@ -36,7 +37,7 @@ function Login() {
             EMAIL: mail,
             PASSWORD: password,
         };
-        axios.post("http://localhost:5000/ecommerce/auth/login", user ,  
+        URL.post("/ecommerce/auth/login", user ,  
             {
         withCredentials: true
     })

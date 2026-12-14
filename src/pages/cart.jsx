@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { CartContext } from "../context/cardmanage";
 import axios from "axios";
+import URL from "../components/backendurl";
 
 function Cart() {
 
@@ -12,8 +13,8 @@ function Cart() {
 // Purchase function
 const handlePurchase = async () => {
     try {
-        const response = await axios.post(
-            "http://localhost:5000/ecommerce/purchase",
+        const response = await URL.post(
+            "/ecommerce/purchase",
             {
                 Customeremail: loggedInUser.email,
                 Amount: grandTotal,

@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import axios from "axios";
+import URL from "./backendurl";
 import { useNavigate } from "react-router-dom";
 
 function Addproduct() {
@@ -23,7 +22,7 @@ function Addproduct() {
             IMAGEURL: imageurl,
         };
 
-        axios.post("http://localhost:5000/ecommerce/addproduct", addprodts , { withCredentials: true })
+        URL.post("/ecommerce/addproduct", addprodts , { withCredentials: true })
         .then((response) => {
             setMessage(response.data.message);
 

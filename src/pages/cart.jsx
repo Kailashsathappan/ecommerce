@@ -1,10 +1,6 @@
-import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { CartContext } from "../context/cardmanage";
-
 import { useSelector, useDispatch } from "react-redux";
-import { increment, decrement } from "../redux/cartslice";
-
+import { increment, decrement, removeCart, clearCart } from "../redux/cartslice";
 import URL from "../components/backendurl";
 
 function Cart() {
@@ -14,13 +10,6 @@ function Cart() {
     const loggedInUser = JSON.parse(
         localStorage.getItem("loggedInUser")
     );
-
-    // Existing Context functions
-    const {
-        setCart,
-        removeProduct,
-        grandTotal: contextGrandTotal
-    } = useContext(CartContext);
 
     // Redux
     const dispatch = useDispatch();
@@ -39,7 +28,7 @@ function Cart() {
     // Purchase function
     const handlePurchase = async () => {
         try {
-            const response = await URL.post(
+            await URL.post(
                 "/ecommerce/purchase",
                 {
                     Customeremail: loggedInUser.email,
@@ -65,9 +54,9 @@ function Cart() {
                 JSON.stringify(order)
             );
 
-            // Existing Context cart clearing
-            setCart([]);
-
+            // Clear Redux cart after successful purchase
+            dispatch(clearCart());
+            
             localStorage.setItem(
                 "cart",
                 JSON.stringify([])
@@ -187,7 +176,7 @@ function Cart() {
                                         <button
                                             className="btn btn-danger btn-sm"
                                             onClick={() =>
-                                                removeProduct(item._id)
+                                                dispatch(removeCart(item._id))
                                             }
                                         >
                                             Remove

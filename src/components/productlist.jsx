@@ -1,15 +1,20 @@
-import { useEffect, useState, useContext } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CartContext } from "../context/cardmanage";
+import { useSelector, useDispatch } from "react-redux";
+import { addToCart, increment, decrement } from "../redux/cartslice";
+import URL from "./backendurl";
 
 function Viewprodt() {
 
     const navigate = useNavigate();
 
     const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
-
-    const { cart, addToCart, increment, decrement } = useContext(CartContext);
+    const dispatch = useDispatch();
+    
+    // Get cart from Redux store
+    const cart = useSelector(
+        (state) => state.cart.items
+    );
 
     const [product, setProduct] = useState([]);
     const [category, setCategory] = useState("All");
@@ -17,7 +22,7 @@ function Viewprodt() {
     // Fetch products from database
     useEffect(() => {
 
-        axios.get("http://localhost:5000/ecommerce/products")
+        URL.get("/ecommerce/products")
             .then((response) => {
                 setProduct(response.data.products);
             })
@@ -91,8 +96,6 @@ function Viewprodt() {
                 </button>
             </div>
 </div>
-
-
 
             {/* Category Filter */}
             <div className="mb-4">
@@ -173,7 +176,7 @@ function Viewprodt() {
 
                                         <button
                                             className="btn btn-primary w-100"
-                                            onClick={() => addToCart(prolist)}
+                                            onClick={() => dispatch(addToCart(prolist))}
                                         >
                                             ADD TO CART
                                         </button>
@@ -184,7 +187,7 @@ function Viewprodt() {
 
                                             <button
                                                 className="btn btn-danger"
-                                                onClick={() => decrement(prolist._id)}
+                                                onClick={() => dispatch(decrement(prolist._id))}
                                             >
                                                 -
                                             </button>
@@ -195,7 +198,7 @@ function Viewprodt() {
 
                                             <button
                                                 className="btn btn-success"
-                                                onClick={() => increment(prolist._id)}
+                                                onClick={() =>  dispatch(increment(prolist._id))}
                                                 disabled={quantity >= prolist.Stock}
                                             >
                                                 +

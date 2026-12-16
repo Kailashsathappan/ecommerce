@@ -21,20 +21,22 @@ function Addproduct() {
             CATEGORY: category,
             IMAGEURL: imageurl,
         };
-
-        URL.post("/ecommerce/addproduct", addprodts , { withCredentials: true })
-        .then((response) => {
+        try{
+            const response = await URL.post("/ecommerce/addproduct", addprodts , { withCredentials: true });
             setMessage(response.data.message);
-
+            
             setProductname("");
             setPrice("");
             setStock("");
             setCategory("");
             setImageurl("");
-        });
-
+        }
+        catch (error) {
+            console.log("Error adding product:", error);
+            setMessage(error.response?.data?.message || "Failed to add product")
+        }
     };
-const clearform = () =>{
+    const clearform = () =>{
             setProductname("");
             setPrice("");
             setStock("");

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import URL from "../components/backendurl";
 
 function Login() {
@@ -37,20 +36,18 @@ function Login() {
             EMAIL: mail,
             PASSWORD: password,
         };
-        URL.post("/ecommerce/auth/login", user ,  
-            {
-        withCredentials: true
-    })
-        .then((response) => {
-            setMessage(response.data.message);
-
-            const loggedInUser = {
+        try{
+            const response = await URL.post("/ecommerce/auth/login", user ,
+                {
+                    withCredentials: true
+                });
+                setMessage(response.data.message)
+                
+                const loggedInUser = {
                 email: mail,
                 role: response.data.Role
             };
-
-            localStorage.setItem(
-                "loggedInUser",
+            localStorage.setItem("loggedInUser",
                 JSON.stringify(loggedInUser)
             );
 
@@ -62,12 +59,10 @@ function Login() {
                 navigate("/products");
             }
 
-        })
-        .catch((error) => {
-            setMessage(
-                alert(error.response?.data?.message || "Login Failed")
-            );
-        });
+        }
+        catch (error) {
+            alert (error.response?.data?.message || "Login Failed");
+        }
     };
 
     return (

@@ -17,23 +17,18 @@ function OrderHistory() {
     const [currentTime, setCurrentTime] = useState(Date.now());
 
     // Fetch order history
-    const fetchOrders = () => {
-
-        URL.get(
-            "/ecommerce/orderhistory",{
-            withCredentials: true
-        }
-        )
-        .then((response) => {
-            setOrders(response.data.orders);
-        })
-        .catch((error) => {
-            console.log("Error fetching order history:", error);
-        });
-
-    };
-
     useEffect(() => {
+        const fetchOrders = async () => {
+            try{
+                const response = URL.get("/ecommerce/orderhistory",
+                    {withCredentials: true}
+                )
+                setOrders((await response).data.orders);
+            }
+            catch (error) {
+                console.log("Error fetching order history:", error);
+            }
+        };
 
         fetchOrders();
 

@@ -21,15 +21,16 @@ function Viewprodt() {
 
     // Fetch products from database
     useEffect(() => {
-
-        URL.get("/ecommerce/products")
-            .then((response) => {
+        const getproducts = async () => {
+            try{
+                const response = await URL.get("/ecommerce/products");
                 setProduct(response.data.products);
-            })
-            .catch((error) => {
+            }
+            catch (error) {
                 console.log("Error fetching products:", error);
-            });
-
+            }
+        };
+        getproducts();
     }, []);
 
     // Filter products by category
